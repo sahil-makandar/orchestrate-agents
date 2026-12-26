@@ -1,0 +1,62 @@
+# Decisions
+
+One line per decision: what, then why. Newest at the bottom.
+
+- 2026-12-12 · Free tiers only (NVIDIA agent, Groq backup, Gemini for media).
+- 2026-12-12 · The grader is assumed to compare amounts, ids, metric values and statuses exactly and to judge text. Building to the strict version is safer.
+- 2026-12-12 · `meets_limit` compares the unrounded value with the limit, and the reported value is rounded to 2 dp. So 8.004 fails ≤ 8, and 82/1025 = 8.00 passes (case_38).
+- 2026-12-12 · Exact `Fraction` arithmetic for metrics and limit checks. Floats can misjudge equality at the limit.
+- 2026-12-12 · `decision_metrics` lists every eligible (ad, scope) pair with deliveries. The templated samples do this.
+- 2026-12-12 · Capacity-only limits, `partial_window` and `projected` come from the model's reading of limit reasons, definitions and the question. Code applies the reading and logs the reason. The data and question carry these rules; samples do not.
+- 2026-12-12 · The model returns a structured case reading. Code applies it, checks it, and sends errors back at most twice. This keeps the arithmetic deterministic while traps are read from text.
+- 2026-12-12 · Defaults are the rules that replay 37/37 samples. The model can override one only with a cited source id and a reason, which makes overrides auditable.
+- 2026-12-12 · The core evidence bundle is sent in call 1, and extras are tools. This keeps the target at 2-3 calls per case while the model still chooses what else to inspect.
+- 2026-12-12 · A rule the vocabulary can't express goes into `unapplied_notes` and is flagged by the evaluator, never silently applied. This prevents unreviewed free-form logic.
+- 2026-12-12 · Holdout is split per group (templated / bespoke) with seed 2026, 30%. Caveat: all 37 samples were read during exploration for the deterministic rules, so the holdout is blind only for the model-dependent parts (reading, prose).
+- 2026-12-12 · Gemini `gemini-3.5-flash` for media, then `3.5-flash-lite`, then NVIDIA omni (it takes video), then still frames to an NVIDIA VL model. All four were tested on a real file, and Gemini 2.5 is closed to new users.
+- 2026-12-12 · One media call per ad media group (77 groups, carousels together). `media_path` can hold several newline-separated paths.
+- 2026-12-12 · The primary reading model is chosen by a dev-split bake-off (nemotron-3-ultra vs mistral-large-4 vs gpt-oss-120b). Kimi K3.1 returned 503 under load.
+- 2026-12-12 · Open: an eligible scope with a null `max_spend_usd` is treated as having no scope cap (budget and ad limits still apply). No sample covers it; the trap suite will check it (case_38).
+- 2026-12-12 · Reported values round like Python `round` (halves to even). Six sample values show it (5.125 -> 5.12). Limit checks stay exact.
+- 2026-12-12 · Allocations are listed in fill order. Every dev sample does this.
+- 2026-12-12 · Added rule type `extra_secondary_limit`. case_429 requires a second safety metric.
+- 2026-12-12 · After the reading call works, probe ~50 scored cases, count `unapplied_notes`, add common patterns as rule types. The vocabulary will miss some bespoke questions.
+- 2026-12-12 · The NVIDIA rate limit and run time are re-measured on the first 20 cases. The 40 RPM figure was a guess.
+- 2026-12-12 · Every fallback to default rules is counted and listed in the evaluation report. None is hidden.
+- 2026-12-12 · Default tie-break: better secondary, more outcomes, lower ad id, and the tie is flagged. 31 scored cases tie; assumed, not shown by any sample.
+- 2026-12-12 · Net value of zero or less is not funded by default. Assumed; case_59 states it for its own question.
+- 2026-12-12 · Stdlib only, `unittest`. Nothing to install for the grader.
+- 2026-12-12 · Open: media descriptions live in the git-ignored `code/.cache/media/`. Whether `code.zip` ships them (reproducible run without Gemini) is undecided.
+- 2026-12-12 · Gemini's free tier allows 20 requests per model (seen in the 429 body), so the media pass spreads across five Gemini models before any NVIDIA fallback. A full re-run without the cache would not fit in one day on one model.
+- 2026-12-12 · An eligible scope with a null cap is limited only by the budget and ad limits.
+- 2026-12-12 · Several deliveries of one ad in a scope are pooled.
+- 2026-12-12 · A booking with zero or negative net value is not funded.
+- 2026-12-12 · Media descriptions ship in code.zip as `code/media_descriptions.json`, so a re-run needs no Gemini quota.
+- 2026-12-12 · Default citations are: case, eligible scopes, used reports and limits, comparisons, deliveries of funded and A/B arms, ads in comparisons or recommendations. Records the question itself is about (a headline count, a pending rival) come from the model's `focus_records`. On dev this moved precision from 508/524 to 507/507.
+- 2026-12-12 · Structured output uses `response_format: json_schema` with per-case `$ref` enums, and is re-validated locally. Nemotron and Groq enforce it; providers can differ.
+- 2026-12-12 · Because an enforced enum can silently swap in another valid id, numbers, dates, statuses and record-skipping overrides are checked against the cited text (`grounding.py`).
+- 2026-12-12 · Reading chain: Nemotron 3 Ultra, then Groq gpt-oss-120b, then Mistral Large. Mistral timed out in testing, so it is last.
+- 2026-12-12 · Thinking is on for the reading call and off for the prose call. First trap case: 41 s reading, 23 s prose with thinking on.
+- 2026-12-12 · Tools are requested through a `tool_requests` field, one round, not through native function calling. It works the same on every provider and under a strict schema.
+- 2026-12-13 · The request's operator and limit are authoritative. case_25 showed the model adopting a reviewer's misreading.
+- 2026-12-13 · `exclude_ad` needs a stated requirement in the cited record and, for media ads, a look at the creative. case_04 showed an ad excluded on a guess.
+- 2026-12-13 · Unsupported test dates and durations are dropped, not sent back. Rejecting them made the model abandon the whole test (case_30).
+- 2026-12-13 · Delivery days are computed by code from sample size and daily assignment (case_50).
+- 2026-12-13 · `focus_records` may only name deliveries, video segments and ads. Code already cites the reports behind each number.
+- 2026-12-13 · Derived figures (totals, gaps, one-failure-worse, contribution) are computed by code and given to the prose call; the model may not compute its own.
+- 2026-12-13 · A test's decision rule may use only the client's two metrics. A peer or engagement target is replaced (case_72).
+- 2026-12-13 · Text is checked for unknown numbers, timestamps, and wrong "unallocated" or "net value" claims. Other factual errors can still pass.
+- 2026-12-13 · 16 workers. Measured 8.1 cases per minute with no rate-limit errors.
+- 2026-12-13 · NVIDIA limits are per model, so NVIDIA has one limiter per model (Groq, Gemini: one per provider). Ultra rejected 8 of 12 in a minute while GLM accepted 12 of 12. Ultra is paced at 10 a minute, other NVIDIA models 18, at most 6 in flight; 429s began between 4 and 6 long calls in flight, or 12 a minute, at the worst hour.
+- 2026-12-13 · Backoff is exponential with jitter and never shorter than Retry-After. Timeouts get two attempts, 429s five on the reading.
+- 2026-12-13 · Groq gets JSON mode with the schema in the prompt, validated locally: its strict mode rejects `anyOf [$ref, null]`. `max_tokens` is capped so a request fits 8000 tokens a minute.
+- 2026-12-13 · Provider failures raise `ProviderError`; the case goes to a retry queue run after the batch and uses default text only if that also fails. Counted separately from model failures.
+- 2026-12-13 · Roles: reading Ultra > Super VL > gpt-oss; text Ultra > Super VL > gpt-oss; checker gpt-oss > Super VL > Lightning > Ultra, never the writer. Mistral Large and MiniMax returned DEGRADED, Lightning broke JSON in 14 replies.
+- 2026-12-13 · An "unsupported" verdict on a conditional or forward-looking sentence does not replace text; "contradicted" always does. On 38 cases most rejections were such sentences.
+- 2026-12-13 · Projections, whole bookings and single bookings the question asks for are hard checks that go back to the model, not applied silently by code. The patterns are exact question wordings (20 scored cases each).
+- 2026-12-13 · An unapplied note that an existing rule type covers is sent back naming the type. case_513 funded an excluded ad because the model noted the rule instead of applying it.
+- 2026-12-13 · A cached reply from any model in a chain is used before a new call, preferring the replies of the run being repeated, so the second full run changes only affected cases.
+- 2026-12-13 · Approval notes are checked ad by ad with quotes. An exclusion needs two models, because the first version alone failed compliant ads (cases 52, 71, 101, 188).
+- 2026-12-13 · A cleared crop can only flag. When every ad in a placement is rejected, they are compared side by side once. Both from checking exclusions against the images.
+- 2026-12-13 · value_per_outcome is dropped unless the objective is net_value (case_305).
+- 2026-12-13 · Code is frozen once the second full run starts; only reports, README, packaging and the trace export change.

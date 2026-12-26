@@ -1,0 +1,10 @@
+{
+ "nvidia/nemotron-3-ultra-550b-a55b": {"input": 0.50, "output": 2.20,
+  "source": "https://openrouter.ai/nvidia/nemotron-3-ultra-550b-a55b (third-party host rate; other hosts range 0.37-1.00 in, 1.87-3.60 out)"},
+ "nvidia/nemotron-3.5-super-vl-120b-a12b": {"input": 0.15, "output": 0.47,
+  "source": "https://www.getmaxim.ai/bifrost/llm-cost-calculator/model/nemotron-3.5-super-vl-120b-a12b (aggregator; hosts range 0.10-0.20 in, 0.40-0.50 out)"},
+ "nvidia/nemotron-3.5-lightning-30b-a3b": {"input": 0.05, "output": 0.20,
+  "source": "https://anotherwrapper.com/llm-pricing/nemotron-3.5-lightning-30b-a3b (aggregator, NVIDIA API rate)"},
+ "openai/gpt-oss-120b": {"input": 0.33, "output": 0.71,
+  "source": "https://pricingsaas.com/news/article/groq-raised-gpt-oss-120b-and-20b-token-prices (reported Groq rate from 2026-12-01; older listings say 0.15/0.60)"}
+}

@@ -1,0 +1,6 @@
+{
+ "note": "Rows whose proposed test was built on an excluded ad and is replaced by a test on a funded one.",
+ "replace_test": [
+  "case_228"
+ ]
+}
