@@ -1,0 +1,15 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# competition data and run output
+dataset/
+/20*/output.csv
+code/cache/
+code/.cache/
+code/runs/
+code/evaluation/traces/
+*.log
+*.zip

@@ -1,0 +1,10 @@
+# Optional. The engine runs with the Python 3.10+ standard library alone:
+# - config/policy.yaml falls back to a minimal built-in parser without PyYAML
+# - .env loading falls back to a minimal built-in parser without python-dotenv
+# - --no-llm (or no ANTHROPIC_API_KEY) skips the two packages below entirely
+#
+# Installing these just gets you a real YAML parser, real .env loading, and
+# the LLM evidence layer (image/message resolution).
+anthropic>=0.95
+pyyaml>=6.0
+python-dotenv>=1.0
